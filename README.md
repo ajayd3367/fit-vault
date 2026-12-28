@@ -28,3 +28,7 @@ Dashboard, 7-day workout cycle, stable exercise IDs, set drafts, rest timer, che
 - No cloud sync or multi-device sync.
 - Service-worker installation and iOS home-screen behavior should be verified after publishing over HTTPS.
 - The workout cycle advances after a completed workout; use the day selector to choose another day.
+
+
+### App icons (iPhone and PWA)
+The package includes `apple-touch-icon.png` (180×180), `icon-192.png`, and `icon-512.png`. Keep these files in the repository root alongside `index.html` and `manifest.webmanifest`. After deploying an icon update, remove the old Home Screen shortcut and add it again from Safari because iOS caches installed web app icons.
