@@ -32,11 +32,25 @@ footer{text-align:center;color:#607368;font-size:10px;padding:20px}
 @media(max-width:760px){header{padding:18px 16px 8px}main{padding:10px 15px 24px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.three{grid-template-columns:1fr}.tab{padding:9px 10px;flex:1;justify-content:center}.tab .label{display:none}.card{padding:15px}.date-pill{display:none}.form-grid.three-col{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){.set-row{grid-template-columns:27px 1fr 1fr 1fr 34px;gap:4px}.set-row .field{padding:8px 4px;font-size:11px}.brand h1{font-size:17px}}
 
-/* Mobile form usability: prevent Safari focus zoom on form controls. */
-@media (max-width: 768px) {
-  input.field, select.field, textarea.field, input, select, textarea { font-size: 16px; }
+/* iOS Safari zooms focused controls whose computed font-size is below 16px.
+   Keep every editable control at 16px on touch/mobile layouts, including workout rows. */
+@media (max-width: 900px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  input, input.field, select, select.field, textarea, textarea.field,
+  .set-row input.field, .form-item input.field {
+    font-size: 16px !important;
+    line-height: 1.35;
+    min-height: 44px;
+  }
+  input[type="checkbox"] { min-width: 22px; min-height: 22px; }
+  button, .btn, .tab { min-height: 44px; }
 }
-@media (max-width: 390px) { .set-row .field { font-size: 16px; } }
+@media (max-width: 390px) {
+  .set-row { grid-template-columns: 25px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 30px; gap: 4px; }
+  .set-row .field { padding: 8px 3px; font-size: 16px !important; }
+  .tabs { gap: 2px; padding-left: 6px; padding-right: 6px; }
+  .tab { padding: 8px 6px; }
+}
 
 </style>
 </head>
@@ -117,18 +131,20 @@ footer{text-align:center;color:#607368;font-size:10px;padding:20px}
 </section>
 
 <section class="view" id="view-nutrition">
-  <div class="eyebrow">Simple nutrition log</div><h2 class="page-title">Nutrition</h2><p class="sub">Keep an eye on calories and protein without overcomplicating food tracking.</p>
+  <div class="eyebrow">Simple nutrition log</div><h2 class="page-title">Nutrition</h2><p class="sub">Track calories, protein, carbohydrates and fat each day.</p>
   <div class="grid stats">
     <div class="card"><div class="metric-label">CALORIES</div><div class="metric" id="nutritionCalories">0 <span class="metric-unit">kcal</span></div><div class="metric-note" id="nutritionCalTarget">Target 2,200 kcal</div><div class="progress"><span id="nutritionCalBar"></span></div></div>
     <div class="card"><div class="metric-label">PROTEIN</div><div class="metric" id="nutritionProtein">0 <span class="metric-unit">g</span></div><div class="metric-note" id="nutritionProteinTarget">Target 125 g</div><div class="progress"><span id="nutritionProteinBar"></span></div></div>
+    <div class="card"><div class="metric-label">CARBS</div><div class="metric" id="nutritionCarbs">0 <span class="metric-unit">g</span></div><div class="metric-note" id="nutritionCarbsTarget">Target 250 g</div><div class="progress"><span id="nutritionCarbsBar"></span></div></div>
+    <div class="card"><div class="metric-label">FAT</div><div class="metric" id="nutritionFat">0 <span class="metric-unit">g</span></div><div class="metric-note" id="nutritionFatTarget">Target 78 g</div><div class="progress"><span id="nutritionFatBar"></span></div></div>
     <div class="card"><div class="metric-label">FOOD ENTRIES</div><div class="metric" id="foodCount">0</div><div class="metric-note">Logged today</div></div>
     <div class="card"><div class="metric-label">LOG DATE</div><div class="metric" id="nutritionDate" style="font-size:19px">Today</div><div class="metric-note">Local calendar date</div></div>
   </div>
   <div class="grid two">
-    <div class="card"><h3>Add food</h3><div class="form-grid"><div class="form-item" style="grid-column:1/-1"><label class="field-label" for="foodName">Food / meal</label><input class="field" id="foodName" maxlength="80" placeholder="e.g. Post-workout oats bowl"></div><div class="form-item"><label class="field-label" for="foodCalories">Calories (kcal)</label><input class="field" id="foodCalories" type="number" min="0" max="10000" placeholder="450"></div><div class="form-item"><label class="field-label" for="foodProtein">Protein (g)</label><input class="field" id="foodProtein" type="number" min="0" max="500" step=".1" placeholder="35"></div></div><div class="form-actions"><button class="btn primary" onclick="addFood()">Add to today's log</button></div></div>
+    <div class="card"><h3>Add food</h3><div class="form-grid"><div class="form-item" style="grid-column:1/-1"><label class="field-label" for="foodName">Food / meal</label><input class="field" id="foodName" maxlength="80" placeholder="e.g. Post-workout oats bowl"></div><div class="form-item"><label class="field-label" for="foodCalories">Calories (kcal)</label><input class="field" id="foodCalories" type="number" min="0" max="10000" placeholder="450"></div><div class="form-item"><label class="field-label" for="foodProtein">Protein (g)</label><input class="field" id="foodProtein" type="number" inputmode="decimal" min="0" max="500" step=".1" placeholder="35"></div><div class="form-item"><label class="field-label" for="foodCarbs">Carbs (g)</label><input class="field" id="foodCarbs" type="number" inputmode="decimal" min="0" max="1000" step=".1" placeholder="50"></div><div class="form-item"><label class="field-label" for="foodFat">Fat (g)</label><input class="field" id="foodFat" type="number" inputmode="decimal" min="0" max="500" step=".1" placeholder="15"></div></div><div class="form-actions"><button class="btn primary" onclick="addFood()">Add to today's log</button></div></div>
     <div class="card"><div class="row"><h3>Daily food log</h3><span class="tag" id="foodLogDate"></span></div><div id="foodList"><div class="empty">Nothing logged today. Add your first meal.</div></div></div>
   </div>
-  <div class="card" style="margin-top:14px"><h3>Daily targets</h3><div class="form-grid"><div class="form-item"><label class="field-label" for="targetCalories">Calories (kcal)</label><input class="field" id="targetCalories" type="number" min="500" max="10000"></div><div class="form-item"><label class="field-label" for="targetProtein">Protein (g)</label><input class="field" id="targetProtein" type="number" min="20" max="500"></div></div><div class="form-actions"><button class="btn small" onclick="saveNutritionTargets()">Save targets</button></div></div>
+  <div class="card" style="margin-top:14px"><h3>Daily targets</h3><div class="form-grid"><div class="form-item"><label class="field-label" for="targetCalories">Calories (kcal)</label><input class="field" id="targetCalories" type="number" min="500" max="10000"></div><div class="form-item"><label class="field-label" for="targetProtein">Protein (g)</label><input class="field" id="targetProtein" type="number" min="20" max="500"></div><div class="form-item"><label class="field-label" for="targetCarbs">Carbs (g)</label><input class="field" id="targetCarbs" type="number" min="0" max="1000"></div><div class="form-item"><label class="field-label" for="targetFat">Fat (g)</label><input class="field" id="targetFat" type="number" min="0" max="500"></div></div><div class="form-actions"><button class="btn small" onclick="saveNutritionTargets()">Save targets</button></div></div>
 </section>
 
 <section class="view" id="view-progress">
@@ -179,7 +195,7 @@ const safeText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const defaults=()=>({
  schemaVersion:2,createdAt:isoNow(),updatedAt:isoNow(),
  profile:{age:27,heightCm:167,startingWeightKg:56.0,goalDate:'2027-12-31'},
- targets:{calories:2200,protein:125,weeklyWorkouts:5},
+ targets:{calories:2200,protein:125,carbs:250,fat:78,weeklyWorkouts:5},
  workoutPlan:[
   {id:uid(),title:'Push',kind:'train',description:'Chest, shoulders and triceps.',exercises:[['Barbell bench press',3,'6–10'],['Incline dumbbell press',3,'8–12'],['Seated shoulder press',3,'8–12'],['Lateral raises',3,'12–15'],['Cable triceps pushdown',3,'10–15']]},
   {id:uid(),title:'Pull',kind:'train',description:'Back, rear delts and biceps.',exercises:[['Lat pulldown',3,'8–12'],['Chest-supported row',3,'8–12'],['Seated cable row',3,'10–12'],['Face pulls',3,'12–15'],['Dumbbell curls',3,'10–12']]},
@@ -202,7 +218,7 @@ function normalizeState(raw){
  out.workoutDrafts=raw.workoutDrafts&&typeof raw.workoutDrafts==='object'?raw.workoutDrafts:{};
  out.workoutHistory=Array.isArray(raw.workoutHistory)?raw.workoutHistory.filter(x=>x&&typeof x==='object'):[];
  out.checkins=Array.isArray(raw.checkins)?raw.checkins.filter(x=>x&&typeof x==='object'):[];
- out.nutritionLog=Array.isArray(raw.nutritionLog)?raw.nutritionLog.filter(x=>x&&typeof x==='object'):[];
+ out.nutritionLog=Array.isArray(raw.nutritionLog)?raw.nutritionLog.filter(x=>x&&typeof x==='object').map(x=>({...x,protein:num(x.protein),carbs:num(x.carbs),fat:num(x.fat)})):[];
  out.settings=raw.settings&&typeof raw.settings==='object'?raw.settings:{};
  out.cycleIndex=Math.max(0,parseInt(raw.cycleIndex,10)||0);
  if(!out.activeDayId||!out.workoutPlan.some(d=>d.id===out.activeDayId))out.activeDayId=out.workoutPlan[0]?.id||null;
@@ -306,12 +322,18 @@ function saveCheckin(){
  if(!saveState())return;renderCheckinHistory();renderHome();renderProgress();toast('Check-in saved')}
 function renderCheckinHistory(){const arr=[...state.checkins].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);$('checkinHistory').innerHTML=arr.length?arr.map(x=>`<div class="list-item"><div><strong>${fmtDate(x.date)}</strong><small>${x.weight!=null?x.weight+' kg':''}${x.waist!=null?' · '+x.waist+' cm':''}</small></div><button class="btn small ghost" onclick="editCheckin('${x.date}')">Edit</button></div>`).join(''):'<div class="empty">No check-ins yet.</div>'}
 function editCheckin(date){$('checkDate').value=date;loadCheckinForDate();window.scrollTo({top:0,behavior:'smooth'})}
-function renderNutrition(){const foods=todayFood(),cal=foods.reduce((s,x)=>s+num(x.calories),0),pro=foods.reduce((s,x)=>s+num(x.protein),0);$('nutritionCalories').innerHTML=`${Math.round(cal)} <span class="metric-unit">kcal</span>`;$('nutritionProtein').innerHTML=`${Math.round(pro)} <span class="metric-unit">g</span>`;$('nutritionCalTarget').textContent=`Target ${state.targets.calories} kcal`;$('nutritionProteinTarget').textContent=`Target ${state.targets.protein} g`;$('nutritionCalBar').style.width=Math.min(100,cal/state.targets.calories*100)+'%';$('nutritionProteinBar').style.width=Math.min(100,pro/state.targets.protein*100)+'%';$('foodCount').textContent=foods.length;$('nutritionDate').textContent=fmtDate(today());$('foodLogDate').textContent=fmtDate(today());$('targetCalories').value=state.targets.calories;$('targetProtein').value=state.targets.protein;
- $('foodList').innerHTML=foods.length?foods.map(f=>`<div class="list-item"><div><strong>${safeText(f.name)}</strong><small>${Math.round(f.calories)} kcal · ${Math.round(f.protein)} g protein</small></div><button class="btn small danger" onclick="deleteFood('${f.id}')">×</button></div>`).join(''):'<div class="empty">Nothing logged today. Add your first meal.</div>';renderHomeNutrition(cal,pro)}
+function renderNutrition(){
+ const foods=todayFood(),sum=k=>foods.reduce((s,x)=>s+num(x[k]),0),cal=sum('calories'),pro=sum('protein'),carbs=sum('carbs'),fat=sum('fat');
+ $('nutritionCalories').innerHTML=`${Math.round(cal)} <span class="metric-unit">kcal</span>`;$('nutritionProtein').innerHTML=`${Math.round(pro)} <span class="metric-unit">g</span>`;$('nutritionCarbs').innerHTML=`${Math.round(carbs)} <span class="metric-unit">g</span>`;$('nutritionFat').innerHTML=`${Math.round(fat)} <span class="metric-unit">g</span>`;
+ $('nutritionCalTarget').textContent=`Target ${state.targets.calories} kcal`;$('nutritionProteinTarget').textContent=`Target ${state.targets.protein} g`;$('nutritionCarbsTarget').textContent=`Target ${state.targets.carbs} g`;$('nutritionFatTarget').textContent=`Target ${state.targets.fat} g`;
+ $('nutritionCalBar').style.width=Math.min(100,cal/state.targets.calories*100)+'%';$('nutritionProteinBar').style.width=Math.min(100,pro/state.targets.protein*100)+'%';$('nutritionCarbsBar').style.width=Math.min(100,carbs/state.targets.carbs*100)+'%';$('nutritionFatBar').style.width=Math.min(100,fat/state.targets.fat*100)+'%';
+ $('foodCount').textContent=foods.length;$('nutritionDate').textContent=fmtDate(today());$('foodLogDate').textContent=fmtDate(today());$('targetCalories').value=state.targets.calories;$('targetProtein').value=state.targets.protein;$('targetCarbs').value=state.targets.carbs;$('targetFat').value=state.targets.fat;
+ $('foodList').innerHTML=foods.length?foods.map(f=>`<div class="list-item"><div><strong>${safeText(f.name)}</strong><small>${Math.round(f.calories)} kcal · P ${num(f.protein)}g · C ${num(f.carbs)}g · F ${num(f.fat)}g</small></div><button class="btn small danger" onclick="deleteFood('${f.id}')">×</button></div>`).join(''):'<div class="empty">Nothing logged today. Add your first meal.</div>';renderHomeNutrition(cal,pro)
+}
 function renderHomeNutrition(cal,pro){$('homeCalories').textContent=`${Math.round(cal).toLocaleString('en-IN')} / ${Number(state.targets.calories).toLocaleString('en-IN')} kcal`;$('calorieBar').style.width=Math.min(100,cal/state.targets.calories*100)+'%';$('homeProtein').innerHTML=`${Math.round(pro)} <span class="metric-unit">g</span>`;$('homeProteinSmall').textContent=`${Math.round(pro)} / ${state.targets.protein} g`;$('proteinBar').style.width=Math.min(100,pro/state.targets.protein*100)+'%';$('proteinBar2').style.width=Math.min(100,pro/state.targets.protein*100)+'%'}
-function addFood(){const name=$('foodName').value.trim(),c=$('foodCalories').value,p=$('foodProtein').value;if(!name||c===''||p===''){toast('Enter food name, calories and protein');return}const cal=Number(c),pro=Number(p);if(!Number.isFinite(cal)||!Number.isFinite(pro)||cal<0||cal>10000||pro<0||pro>500){toast('Check the nutrition values');return}state.nutritionLog.push({id:uid(),date:today(),name,calories:cal,protein:pro,createdAt:isoNow()});if(!saveState())return;$('foodName').value='';$('foodCalories').value='';$('foodProtein').value='';renderNutrition();renderHome();toast('Food added')}
+function addFood(){const name=$('foodName').value.trim(),c=$('foodCalories').value,p=$('foodProtein').value,cb=$('foodCarbs').value,ft=$('foodFat').value;if(!name||c===''||p===''||cb===''||ft===''){toast('Enter food name, calories and all three macros');return}const cal=Number(c),pro=Number(p),carbs=Number(cb),fat=Number(ft);if(![cal,pro,carbs,fat].every(Number.isFinite)||cal<0||cal>10000||pro<0||pro>500||carbs<0||carbs>1000||fat<0||fat>500){toast('Check the nutrition values');return}state.nutritionLog.push({id:uid(),date:today(),name,calories:cal,protein:pro,carbs,fat,createdAt:isoNow()});if(!saveState())return;['foodName','foodCalories','foodProtein','foodCarbs','foodFat'].forEach(id=>$(id).value='');renderNutrition();renderHome();toast('Food added')}
 function deleteFood(id){state.nutritionLog=state.nutritionLog.filter(x=>x.id!==id);saveState();renderNutrition();renderHome()}
-function saveNutritionTargets(){const c=Number($('targetCalories').value),p=Number($('targetProtein').value);if(!Number.isFinite(c)||c<500||c>10000||!Number.isFinite(p)||p<20||p>500){toast('Enter valid daily targets');return}state.targets.calories=c;state.targets.protein=p;saveState();renderNutrition();renderHome();toast('Targets updated')}
+function saveNutritionTargets(){const c=Number($('targetCalories').value),p=Number($('targetProtein').value),cb=Number($('targetCarbs').value),ft=Number($('targetFat').value);if(!Number.isFinite(c)||c<500||c>10000||!Number.isFinite(p)||p<20||p>500||!Number.isFinite(cb)||cb<0||cb>1000||!Number.isFinite(ft)||ft<0||ft>500){toast('Enter valid daily targets');return}state.targets.calories=c;state.targets.protein=p;state.targets.carbs=cb;state.targets.fat=ft;saveState();renderNutrition();renderHome();toast('Targets updated')}
 function renderProgress(){
  const entries=[...state.checkins].filter(x=>x.weight!==null&&x.weight!==undefined&&x.weight!=='').sort((a,b)=>a.date.localeCompare(b.date));$('weightEntriesTag').textContent=`${entries.length} ENTRIES`;
  if(entries.length<2)$('weightChart').innerHTML='<div class="empty">Add at least two weight check-ins to see your trend.</div>';
@@ -335,6 +357,8 @@ function configureNumericKeyboards(root = document) {
   root.querySelectorAll('input[type="number"]').forEach(input => {
     const step = input.getAttribute('step') || '';
     input.setAttribute('inputmode', step.includes('.') ? 'decimal' : 'numeric');
+    input.setAttribute('pattern', step.includes('.') ? '[0-9]*[.,]?[0-9]*' : '[0-9]*');
+    input.setAttribute('autocomplete', 'off');
   });
 }
 document.addEventListener('DOMContentLoaded', () => {
