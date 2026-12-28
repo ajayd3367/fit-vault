@@ -31,6 +31,13 @@ dialog{background:#121c17;color:var(--text);border:1px solid #3b5144;border-radi
 footer{text-align:center;color:#607368;font-size:10px;padding:20px}
 @media(max-width:760px){header{padding:18px 16px 8px}main{padding:10px 15px 24px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.three{grid-template-columns:1fr}.tab{padding:9px 10px;flex:1;justify-content:center}.tab .label{display:none}.card{padding:15px}.date-pill{display:none}.form-grid.three-col{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){.set-row{grid-template-columns:27px 1fr 1fr 1fr 34px;gap:4px}.set-row .field{padding:8px 4px;font-size:11px}.brand h1{font-size:17px}}
+
+/* Mobile form usability: prevent Safari focus zoom on form controls. */
+@media (max-width: 768px) {
+  input.field, select.field, textarea.field, input, select, textarea { font-size: 16px; }
+}
+@media (max-width: 390px) { .set-row .field { font-size: 16px; } }
+
 </style>
 </head>
 <body>
@@ -322,6 +329,19 @@ function confirmReset(){if(!confirm('This permanently clears Fit Vault data from
 function renderAll(){renderHome();renderWorkout();$('checkDate').value=today();loadCheckinForDate();renderCheckinHistory();renderNutrition();renderProgress();renderSettings()}
 function init(){state=loadState();selectedDayId=state.activeDayId||state.workoutPlan[0]?.id||null;$('headerDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});$('checkDate').value=today();renderAll();setTimer(90);if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Service worker unavailable',e))}
 init();
+
+// Request the appropriate mobile keypad for numeric-only fields, including dynamically rendered workout sets.
+function configureNumericKeyboards(root = document) {
+  root.querySelectorAll('input[type="number"]').forEach(input => {
+    const step = input.getAttribute('step') || '';
+    input.setAttribute('inputmode', step.includes('.') ? 'decimal' : 'numeric');
+  });
+}
+document.addEventListener('DOMContentLoaded', () => {
+  configureNumericKeyboards();
+  const numericObserver = new MutationObserver(() => configureNumericKeyboards());
+  numericObserver.observe(document.body, { childList: true, subtree: true });
+});
 </script>
 </body>
 </html>
